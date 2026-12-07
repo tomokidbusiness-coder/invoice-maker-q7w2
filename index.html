@@ -247,6 +247,11 @@ function sheetHtml() {
   const sumRows = ['10', '8', '0'].filter(r => c.groups[r] !== undefined).map(r =>
     r === '0' ? `<tr><td>非課税対象</td><td>${yen(c.groups[r])}</td></tr>`
       : `<tr><td>${r}%対象(税抜) ${yen(c.groups[r])}</td><td>消費税 ${yen(c.taxes[r])}</td></tr>`).join('');
+  const rates = Object.keys(c.groups);
+  const single = rates.length === 1 && rates[0] !== '0';
+  const taxRows = single
+    ? `<tr><td>消費税(${rates[0]}%)</td><td>${yen(c.tax)}</td></tr>`
+    : `${sumRows}<tr><td>消費税合計</td><td>${yen(c.tax)}</td></tr>`;
   const reduced = c.groups['8'] !== undefined;
   const bank = (s.bankName || s.bankBranch || s.bankNo || s.bankHolder)
     ? `<div class="s-box"><b>お振込先</b>${esc(s.bankName)} ${esc(s.bankBranch)}　${esc(s.bankType)} ${esc(s.bankNo)}<br>口座名義: ${esc(s.bankHolder)}</div>` : '';
@@ -275,8 +280,7 @@ function sheetHtml() {
   <table class="s-tbl"><thead><tr><th style="width:38%">品目</th><th>数量</th><th>単位</th><th>単価</th><th>税率</th><th>金額(税抜)</th></tr></thead><tbody>${body}</tbody></table>
   <table class="s-sum"><tbody>
     <tr><td>小計(税抜)</td><td>${yen(c.sub)}</td></tr>
-    ${sumRows}
-    <tr><td>消費税合計</td><td>${yen(c.tax)}</td></tr>
+    ${taxRows}
     <tr class="gt"><td>合計(税込)</td><td>${yen(c.total)}</td></tr>
   </tbody></table>
   ${reduced ? '<div class="s-foot">※は軽減税率(8%)の対象です。</div>' : ''}
