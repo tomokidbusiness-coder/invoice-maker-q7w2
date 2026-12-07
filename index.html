@@ -334,14 +334,20 @@ $('clearAll').addEventListener('click', () => {
   if (!confirm('入力した内容をすべて消します。よろしいですか？')) return;
   s = defaults(); fillForm(); save(); renderSheet();
 });
-$('print').addEventListener('click', () => window.print());
+$('print').addEventListener('click', () => {
+  const t = document.title;
+  document.title = baseName(); // 印刷→PDF保存のときのファイル名になる
+  window.print();
+  document.title = t;
+});
 
 // ---- PDF ----
 // 画面の広さやスクロールの位置で中身がずれないように、次の形で撮る:
 //  1) ページの先頭(0,0)に、幅794pxの請求書を置く(画面の後ろ、見えない位置)
 //  2) その場所をそのまま画像にする(撮影の窓の幅も794pxにそろえる)
 //  3) できた画像をA4のPDFに貼る
-const fileName = () => ('請求書_' + (s.clientName || '宛先') + (s.number ? '_' + s.number : '') + '.pdf').replace(/[\\/:*?"<>|\s]+/g, '_');
+const baseName = () => ('請求書_' + (s.issueDate ? s.issueDate.replace(/-/g, '') + '_' : '') + (s.clientName || '宛先') + (s.number ? '_' + s.number : '')).replace(/[\\/:*?"<>|\s]+/g, '_');
+const fileName = () => baseName() + '.pdf';
 async function atTop(fn) {
   const x = window.scrollX, y = window.scrollY;
   window.scrollTo(0, 0);
